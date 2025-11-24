@@ -220,7 +220,78 @@
             min-height: 0;
             max-height: calc(100vh - 220px);
         }
-
+		/* Focus Mode Styles */
+		.focus-mode-btn {
+		    background: rgba(255, 255, 255, 0.1);
+		    border: 1px solid var(--border-color);
+		    color: var(--text-light);
+		    font-size: 1.1rem;
+		    cursor: pointer;
+		    transition: all 0.3s;
+		    width: 40px;
+		    height: 40px;
+		    border-radius: 50%;
+		    display: flex;
+		    align-items: center;
+		    justify-content: center;
+		}
+		
+		.focus-mode-btn:hover {
+		    color: var(--text-dark);
+		    background: var(--primary-blue);
+		    border-color: var(--primary-blue);
+		    transform: scale(1.1);
+		}
+		
+		.focus-mode-btn.active {
+		    background: var(--primary-blue);
+		    color: var(--text-dark);
+		    border-color: var(--primary-blue);
+		}
+		
+		/* Hide panels in focus mode */
+		.focus-mode .persona-display {
+		    display: none;
+		}
+		
+		.focus-mode .summary-section {
+		    display: none;
+		}
+		
+		/* Expand chat area in focus mode */
+		.focus-mode .chat-interaction-area {
+		    width: 100%;
+		}
+		
+		/* Focus mode indicator */
+		.focus-mode-indicator {
+		    position: absolute;
+		    top: 10px;
+		    right: 10px;
+		    background: var(--primary-blue);
+		    color: white;
+		    padding: 5px 10px;
+		    border-radius: 15px;
+		    font-size: 0.8rem;
+		    z-index: 100;
+		    display: none;
+		}
+		
+		.focus-mode .focus-mode-indicator {
+		    display: block;
+		}
+		
+		/* Responsive adjustments for focus mode */
+		@media (max-width: 768px) {
+		    .focus-mode .persona-display {
+		        transform: translateY(100%);
+		    }
+		    
+		    .focus-mode .chat-interaction-area {
+		        padding-bottom: 20px;
+		    }
+		}
+		
         /* Removed old single persona image styles - now using multi-agent selection */
         
         .multi-agent-header {
@@ -2566,6 +2637,9 @@
                                 <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Hakim" alt="Agent">
                                 <i class="fas fa-chevron-down"></i>
                             </button>
+							<button id="focusModeBtn" title="Toggle Focus Mode">
+        						<i class="fas fa-expand"></i>
+    						</button>
                             <button id="chat-action-btn" title="Discuss a Topic"><i class="fas fa-plus"></i></button>
                             <button id="send-btn" class="send-btn" title="Send Message"><i class="fas fa-paper-plane"></i></button>
                         </div>
@@ -2852,7 +2926,62 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // --- DATA ---
+           
+			// Focus Mode Implementation
+document.addEventListener('DOMContentLoaded', () => {
+		    // Focus Mode elements
+		    const focusModeBtn = document.getElementById('focusModeBtn');
+		    const chatSectionContainer = document.querySelector('.chat-section-container');
+		    const focusModeIndicator = document.createElement('div');
+		    focusModeIndicator.className = 'focus-mode-indicator';
+		    focusModeIndicator.textContent = 'Focus Mode Active';
+		    
+		    // Add focus mode indicator to chat messages
+		    const chatMessages = document.getElementById('chatMessages');
+		    if (chatMessages) {
+		        chatMessages.appendChild(focusModeIndicator);
+		    }
+		    
+		    // Focus Mode toggle function
+		    function toggleFocusMode() {
+		        chatSectionContainer.classList.toggle('focus-mode');
+		        focusModeBtn.classList.toggle('active');
+		        
+		        // Update icon based on state
+		        const icon = focusModeBtn.querySelector('i');
+		        if (chatSectionContainer.classList.contains('focus-mode')) {
+		            icon.className = 'fas fa-compress';
+		            focusModeBtn.title = 'Exit Focus Mode';
+		        } else {
+		            icon.className = 'fas fa-expand';
+		            focusModeBtn.title = 'Toggle Focus Mode';
+		        }
+		        
+		        // Store preference in localStorage
+		        localStorage.setItem('focusMode', chatSectionContainer.classList.contains('focus-mode'));
+		    }
+		    
+		    // Add event listener to focus mode button
+		    if (focusModeBtn) {
+		        focusModeBtn.addEventListener('click', toggleFocusMode);
+		    }
+		    
+		    // Check for saved focus mode preference
+		    const savedFocusMode = localStorage.getItem('focusMode') === 'true';
+		    if (savedFocusMode) {
+		        toggleFocusMode();
+		    }
+		    
+		    // Keyboard shortcut for focus mode (Ctrl/Cmd + F)
+		    document.addEventListener('keydown', (e) => {
+		        if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+		            e.preventDefault();
+		            toggleFocusMode();
+		        }
+		    	});
+			});
+			// --- DATA ---
+			
             const personaData = [
                 { id: 'hakim', name: 'Hakim Nüruddin', title: 'AI Executive Office Agent', largeImg: 'https://hams.ai/images/ai-voice-agent.png', smallImg: 'https://hams.ai/images/ai-voice-agent.png', description: 'As your strategic partner, I provide high-level summaries, executive advice, and focus on strategic alignment for your key decisions.', systemPrompt: 'You are Hakim Nüruddin, an AI Executive Office Agent for HRSD in Saudi Arabia... Be concise, professional, and insightful. Provide strategic advice and summaries.' },
                 // Update Layla's systemPrompt for insights/charts
